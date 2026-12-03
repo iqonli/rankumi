@@ -200,7 +200,7 @@ class _Stats {
         final key = item.ref.dedupeKeys.first;
         final existing = byTitle[key];
         if (existing == null ||
-            (existing.effectiveRate == 0 && item.effectiveRate > 0)) {
+            item.effectiveRate > existing.effectiveRate) {
           byTitle[key] = item;
         }
       }

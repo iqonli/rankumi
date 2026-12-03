@@ -33,6 +33,8 @@ class _ExportPageState extends State<ExportPage> {
   int _pageCount = 0;
   int _generation = 0;
   bool _previewLoading = false;
+  bool _previewInFlight = false;
+  bool _previewPending = false;
   bool _exporting = false;
   String? _previewError;
   String? _notice;
@@ -115,6 +117,11 @@ class _ExportPageState extends State<ExportPage> {
 
   Future<void> _generatePreview() async {
     final generation = ++_generation;
+    if (_previewInFlight) {
+      _previewPending = true;
+      return;
+    }
+    _previewInFlight = true;
     setState(() {
       _previewLoading = true;
       _previewError = null;
@@ -135,7 +142,11 @@ class _ExportPageState extends State<ExportPage> {
             : '预览生成失败：$error';
       });
     } finally {
-      if (mounted && generation == _generation) {
+      _previewInFlight = false;
+      if (mounted && _previewPending) {
+        _previewPending = false;
+        _schedulePreview(immediate: true);
+      } else if (mounted && generation == _generation) {
         setState(() => _previewLoading = false);
       }
     }

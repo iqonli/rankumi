@@ -168,9 +168,14 @@ class AppState extends ChangeNotifier {
     }
 
     boards = await boardsRepo.loadAll();
-    trashedBoards = (await db.loadTrashedBoards())
-        .map(Board.fromJson)
-        .toList();
+    trashedBoards = [];
+    for (final entry in await db.loadTrashedBoards()) {
+      try {
+        trashedBoards.add(Board.fromJson(entry));
+      } catch (error) {
+        debugPrint('跳过无法读取的回收站记录：$error');
+      }
+    }
     final demoSeeded =
         await settings.get(SettingsRepository.demoSeeded) == 'true';
     if (!demoSeeded) {
