@@ -530,13 +530,16 @@ class AppState extends ChangeNotifier {
 
   /// 保存手动代理并立刻重建所有网络客户端，不用重启 App。
   Future<void> setProxyRules(String raw) async {
-    proxyRules = raw.trim();
+    final next = raw.trim();
+    // 先验证地址，避免将错误配置写入设置导致下次启动失败。
+    SystemProxy.setOverride(next);
+    proxyRules = next;
     await settings.set(SettingsRepository.proxyRules, proxyRules);
-    SystemProxy.setOverride(proxyRules);
     bangumi.refreshClient();
     bilibili.refreshClient();
     webSession.refreshClient();
     biliSession.refreshClient();
+    auth.refreshClient();
     resetRankumiCacheManager();
     notifyListeners();
   }

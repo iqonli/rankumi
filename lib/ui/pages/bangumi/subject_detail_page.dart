@@ -56,6 +56,7 @@ class _SubjectDetailPageState extends State<SubjectDetailPage> {
     setState(() {
       _loading = true;
       _error = null;
+      _collectionError = null;
     });
     final app = context.read<AppState>();
     try {
